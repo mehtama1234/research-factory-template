@@ -130,7 +130,13 @@ def run_browser_checks() -> tuple[list[str], dict]:
                 page.set_viewport_size({"width": w, "height": h})
                 for theme in ("light", "dark"):
                     for fname in pages:
-                        page.goto(f"http://127.0.0.1:{port}/{fname}", wait_until="load")
+                        url = f"http://127.0.0.1:{port}/{fname}"
+                        try:
+                            page.goto(url, wait_until="load")
+                        except Exception:
+                            page = context.new_page()
+                            page.set_viewport_size({"width": w, "height": h})
+                            page.goto(url, wait_until="load")
                         page.evaluate(f"document.documentElement.setAttribute('data-theme', '{theme}')")
                         page.wait_for_timeout(100)
                         ov = page.evaluate("() => ({sw: document.documentElement.scrollWidth, iw: window.innerWidth})")
