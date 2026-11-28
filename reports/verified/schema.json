@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Verified Post-Training Research Synthesis Record",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "topic_id",
+    "raw_run_id",
+    "verified_at_utc",
+    "verification_level",
+    "primary_sources_checked",
+    "quantitative_comparisons",
+    "contradictions_and_limits",
+    "unresolved_questions"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0" },
+    "topic_id": { "type": "string", "pattern": "^PT38-(0[1-9]|[12][0-9]|3[0-8])$" },
+    "raw_run_id": { "type": "string" },
+    "verified_at_utc": { "type": "string" },
+    "verification_level": {
+      "type": "string",
+      "enum": ["full_paper_verified", "code_and_paper_verified", "independently_reproduced"]
+    },
+    "primary_sources_checked": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "url", "pinned_ref", "sections_read"],
+        "properties": {
+          "id": { "type": "string" },
+          "url": { "type": "string" },
+          "pinned_ref": { "type": "string" },
+          "sections_read": { "type": "string" }
+        }
+      }
+    },
+    "quantitative_comparisons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "claim",
+          "base_checkpoint",
+          "training_data",
+          "eval_data",
+          "token_budget",
+          "hardware",
+          "harness_version",
+          "trials",
+          "uncertainty"
+        ],
+        "properties": {
+          "claim": { "type": "string" },
+          "base_checkpoint": { "type": "string" },
+          "training_data": { "type": "string" },
+          "eval_data": { "type": "string" },
+          "token_budget": { "type": "string" },
+          "hardware": { "type": "string" },
+          "harness_version": { "type": "string" },
+          "trials": { "type": "string" },
+          "uncertainty": { "type": "string" }
+        }
+      }
+    },
+    "contradictions_and_limits": { "type": "array", "items": { "type": "string" } },
+    "unresolved_questions": { "type": "array", "items": { "type": "string" } }
+  }
+}

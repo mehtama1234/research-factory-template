@@ -1,0 +1,98 @@
+name: Reusable Editorial Reader & Factory CI
+
+on:
+  workflow_call:
+    inputs:
+      run_experiments_cmd:
+        description: "Optional command to run zero-GPU local experiments"
+        type: string
+        default: ""
+      run_pipeline_cmd:
+        description: "Optional command to run CPU smoke pipeline gates"
+        type: string
+        default: ""
+      validate_reports_cmd:
+        description: "Optional command to validate report ingestion schemas"
+        type: string
+        default: ""
+      verify_factory_cmd:
+        description: "Optional command to verify factory manifest & disjoint paths"
+        type: string
+        default: "python3 factory/integrate.py --verify-only"
+      build_site_cmd:
+        description: "Command to build static site into site/"
+        type: string
+        default: "python3 scripts/build_site.py"
+      verify_site_cmd:
+        description: "Command to run static + Playwright site verification"
+        type: string
+        default: "python3 scripts/verify_site.py"
+      deploy_pages:
+        description: "Whether to deploy site/ to GitHub Pages on push to main"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  verify-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run zero-GPU local experiments
+        if: inputs.run_experiments_cmd != ''
+        run: ${{ inputs.run_experiments_cmd }}
+
+      - name: Run pipeline CPU smoke gates
+        if: inputs.run_pipeline_cmd != ''
+        run: ${{ inputs.run_pipeline_cmd }}
+
+      - name: Validate report schemas
+        if: inputs.validate_reports_cmd != ''
+        run: ${{ inputs.validate_reports_cmd }}
+
+      - name: Verify factory manifest & disjoint path ownership
+        if: inputs.verify_factory_cmd != ''
+        run: ${{ inputs.verify_factory_cmd }}
+
+      - name: Build static editorial site
+        if: inputs.build_site_cmd != ''
+        run: ${{ inputs.build_site_cmd }}
+
+      - name: Install Playwright & Chromium
+        if: inputs.verify_site_cmd != ''
+        run: |
+          python3 -m pip install --upgrade playwright
+          python3 -m playwright install chromium
+
+      - name: Verify site integrity & desktop/mobile light/dark layout
+        if: inputs.verify_site_cmd != ''
+        run: ${{ inputs.verify_site_cmd }}
+
+      - name: Upload GitHub Pages artifact
+        if: inputs.deploy_pages && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    if: inputs.deploy_pages && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: verify-and-build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
