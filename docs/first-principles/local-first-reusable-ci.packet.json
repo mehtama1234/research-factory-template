@@ -1,0 +1,101 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "domain_synthesis:local-first-reusable-ci",
+  "kind": "domain_synthesis",
+  "domain_id": "reproducible-research-portals",
+  "title": "Why do research portals break quietly when they rely on live web assets and manual checks?",
+  "question_and_purpose": "Why do research websites look fine on launch day, then quietly show broken charts, missing fonts, or stale numbers months later?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "bundle",
+    "check",
+    "drift",
+    "receipt",
+    "delay"
+  ],
+  "layer_1_plain_answer": "External fonts and scripts change or disappear without warning, causing quiet drift after launch. Manual spot checks miss broken links and mobile overflows until readers complain. Bundling all assets locally and running automated checks on every push catches breaks immediately.",
+  "why_ladder": {
+    "what_changed": "Bundled all fonts, math renderers, and scripts locally in `site/kit/`, drove site charts from deterministic local `experiments/`, and shared one reusable GitHub Actions workflow (`.github/workflows/reusable-site-ci.yml`) that checks manifest hashes and Playwright desktop/mobile layouts on every push.",
+    "why_it_helps": "Zero external runtime dependencies eliminate silent third-party breakage, while automated manifest hashing and headless browser checks turn weeks of undetected visual or link drift into an immediate CI failure before deployment.",
+    "why_that_matters": "Closing the feedback delay between a broken change and its detection prevents stale numbers, broken links, or layout overflows from ever reaching published pages.",
+    "fundamental_limit": "feedback_or_delay",
+    "simple_picture": "A printed field manual whose diagrams are stapled inside and checked by a page-count machine before shipping never loses a figure, whereas a binder pointing to external web links breaks whenever a remote server moves a file.",
+    "disproof_test": "If a site pointing to external web assets with no automated link, hash, or layout checks stayed visually and numerically intact across a year of edits and upstream asset changes, this explanation would be wrong."
+  },
+  "familiar_situation": {
+    "example": "A kitchen keeps its core recipes printed in a laminated binder and runs a pre-service checklist before opening, instead of looking up blog links on a tablet during dinner rush.",
+    "what_analogy_does_not_preserve": "A laminated kitchen binder does not automatically re-run experiments or verify every cross-reference when an ingredient changes, whereas reusable CI re-runs local experiments, rebuilds HTML, and checks SHA-256 manifests automatically."
+  },
+  "concepts": [
+    {
+      "word": "bundle",
+      "meaning": "All fonts, styles, and scripts stored directly inside the repository."
+    },
+    {
+      "word": "check",
+      "meaning": "An automated script verifying links, hashes, and page layouts on every push."
+    },
+    {
+      "word": "drift",
+      "meaning": "Silent mismatch between source data, charts, and published pages over time."
+    },
+    {
+      "word": "receipt",
+      "meaning": "A cryptographic hash proving every built file matches its expected bytes."
+    },
+    {
+      "word": "delay",
+      "meaning": "The gap between introducing a break and discovering it."
+    }
+  ],
+  "relationships": [
+    "Bundling assets locally removes external network failure modes from published pages.",
+    "Running deterministic experiments and Playwright checks inside reusable CI shrinks defect-detection delay from weeks to one commit."
+  ],
+  "mechanism": [
+    "All visual assets (`site/kit/` fonts, CSS, JS, KaTeX) live locally in the repo with zero external CDN calls.",
+    "Deterministic Python experiments in `experiments/` write JSON outputs that build scripts turn into live charts.",
+    "Every push invokes `reusable-site-ci.yml`, which runs experiments, verifies disjoint factory paths, rebuilds `site/`, checks SHA-256 manifest hashes, and tests desktop/mobile light/dark layouts.",
+    "Only green builds deploy `site/` to GitHub Pages."
+  ],
+  "boundary": "Automated layout and hash checks catch structural, link, and rendering regressions immediately, but they cannot verify whether the underlying scientific prose is accurate without human domain review.",
+  "precise_terms": [
+    {
+      "term": "zero-CDN local-first reader",
+      "plain_anchor": "bundling all fonts, math, and scripts locally so external servers cannot break the site"
+    },
+    {
+      "term": "SHA-256 site manifest",
+      "plain_anchor": "file-by-file byte receipt proving built HTML and assets match the build output"
+    },
+    {
+      "term": "reusable workflow_call CI",
+      "plain_anchor": "one shared automated check pipeline any repository can invoke in ~10 lines"
+    },
+    {
+      "term": "Playwright desktop/mobile audit",
+      "plain_anchor": "automated browser check catching layout overflows and console errors before deploy"
+    }
+  ],
+  "evidence": {
+    "source": "README.md",
+    "inspection_scope": "complete_source_read",
+    "what_proof_does_not_establish": "Reading `README.md` confirms the template's local-first architecture and reusable CI contract, but does not guarantee that a downstream repository's custom build scripts are bug-free until its own CI run passes.",
+    "source_sha256": "b92846e9e40be2a8fa68a2ebbc12a0d990f886895d5ebb622ce17bc7be6c15d0"
+  },
+  "challenge": "A maintainer argues that loading fonts from a public CDN saves repository size and manual spot checks are enough. Running the offline build and `scripts/verify_site.py` exposes external requests and hidden mobile overflows that manual desktop checks miss.",
+  "transfer": {
+    "scenario": "A hospital publishes dosing reference cards as web pages that pull calculators from a third-party server and relies on staff to notice formatting glitches during shifts.",
+    "question": "Why will this setup fail silently under load or upstream changes, and what two safeguards eliminate the delay?"
+  },
+  "rubric": {
+    "strong": "Explains that external scripts create silent upstream drift and manual shift checks delay detection until patient care is affected, and recommends bundling calculators locally plus automated pre-publish hash and layout checks.",
+    "partial": "Notes that third-party links might go down without addressing the automated pre-publish verification gap.",
+    "misconception": "Assumes checking the page once on a desktop browser at launch guarantees it stays working."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

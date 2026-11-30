@@ -1,0 +1,101 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "domain_synthesis:bounded-wave-disjoint-factory",
+  "kind": "domain_synthesis",
+  "domain_id": "parallel-agent-factory",
+  "title": "Why do parallel worker runs collide unless each worker owns a separate folder?",
+  "question_and_purpose": "When you launch dozens of coding workers at once on one repository, why do edits overwrite each other and one crash cancel the whole batch?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "lane",
+    "batch",
+    "crash",
+    "checkpoint",
+    "merge"
+  ],
+  "layer_1_plain_answer": "When two workers edit the same shared file at once, their changes collide at merge time. Without crash walls and saved checkpoints, one failed worker wipes out its neighbors' progress. Giving each worker its own folder lane and running small batches keeps failures isolated.",
+  "why_ladder": {
+    "what_changed": "Enforced disjoint owned paths per project, separate branches (`workspace=\"share\"`), bounded wave batches (`BATCH_SIZE = 8`), per-project `try/except` isolation, and durable `factory/state.json` checkpoints verified by `factory/integrate.py`.",
+    "why_it_helps": "Disjoint path ownership eliminates write-write conflicts on shared registries like `site/`, bounded waves cap active concurrency at 8, and `try/except` returns a structured failed JSON record instead of aborting sibling tasks in the wave.",
+    "why_that_matters": "Enforcing strict folder and error boundaries lets 50+ independent deliverables finish and integrate cleanly without merge collisions or cascading wave aborts.",
+    "fundamental_limit": "boundary_constraint",
+    "simple_picture": "Eight carpenters building separate cabinets in their own marked floor bays can work in parallel and log each finished bay, whereas eight people sawing the same workbench collide and stop everyone when one blade jams.",
+    "disproof_test": "If 50 unconstrained parallel workers editing shared files like `site/` with no path locks, batch cap, or error isolation merged cleanly with zero conflicts and zero lost work on repeated runs, this explanation would be wrong."
+  },
+  "familiar_situation": {
+    "example": "A newspaper assigns each reporter a separate section file and collects finished stories in waves of eight at the copy desk instead of letting fifty reporters edit the front page at the same time.",
+    "what_analogy_does_not_preserve": "Reporters can negotiate headline overlaps in real time, whereas isolated automated workers cannot coordinate mid-run and rely on a pre-checked manifest and a separate integration step."
+  },
+  "concepts": [
+    {
+      "word": "lane",
+      "meaning": "A single folder and branch that only one worker is allowed to write to."
+    },
+    {
+      "word": "batch",
+      "meaning": "A capped group of workers (8 at a time) run together before saving progress."
+    },
+    {
+      "word": "crash",
+      "meaning": "One worker failing or timing out during a wave."
+    },
+    {
+      "word": "checkpoint",
+      "meaning": "A saved status file recording which tasks finished so retries skip completed work."
+    },
+    {
+      "word": "merge",
+      "meaning": "Combining finished worker outputs into the shared repository after verification."
+    }
+  ],
+  "relationships": [
+    "Strict disjoint path ownership prevents write-write merge conflicts across parallel workers.",
+    "Per-task exception isolation ensures one worker crash records a single failed status instead of canceling sibling workers in the same wave."
+  ],
+  "mechanism": [
+    "Orchestrator 1 reads `factory/manifest.json` and `factory/state.json` and selects pending or retryable projects (`attempts < MAX_ATTEMPTS`).",
+    "Each worker receives one unique `owned_path` (never `site/`) and branch, and runs inside a wave capped at `BATCH_SIZE = 8`.",
+    "Each task runs inside `try/except` and returns strict JSON matching `factory/worker_schema.json`.",
+    "Orchestrator 2 (`factory/integrate.py`) verifies zero duplicate IDs, zero colliding paths, zero duplicate branches, and zero `site/` ownership before merging."
+  ],
+  "boundary": "Disjoint path ownership prevents file-level merge conflicts, but cross-package API changes or shared schema updates still require a sequential integration wave.",
+  "precise_terms": [
+    {
+      "term": "disjoint path ownership",
+      "plain_anchor": "giving every parallel worker its own non-overlapping folder lane"
+    },
+    {
+      "term": "bounded-wave concurrency (BATCH_SIZE=8)",
+      "plain_anchor": "running capped batches of 8 workers at a time with saved checkpoints"
+    },
+    {
+      "term": "per-project try/except failure isolation",
+      "plain_anchor": "catching one worker crash as structured JSON so sibling workers keep running"
+    },
+    {
+      "term": "factory/integrate.py verifier",
+      "plain_anchor": "pre-merge check proving zero colliding paths, duplicate branches, or shared site/ edits"
+    }
+  ],
+  "evidence": {
+    "source": "factory/run_factory.py",
+    "inspection_scope": "complete_source_read",
+    "what_proof_does_not_establish": "Inspecting `factory/run_factory.py` and `factory/integrate.py` verifies the 6 structural guardrails in code, but does not by itself measure wall-clock throughput or retry rates across arbitrary external LLM model providers.",
+    "source_sha256": "ee0db1a0f452b8365550d49255b1300e63c01279000356fba3af38e94ac940a7"
+  },
+  "challenge": "A developer suggests letting every worker directly update the central index page to save an integration step. Running `factory/integrate.py --verify-only` demonstrates why shared-file edits break disjoint ownership and cause merge collisions.",
+  "transfer": {
+    "scenario": "A warehouse automates 40 robots to restock shelves simultaneously, but all 40 robots update the same single paper clipboard at the loading dock and halt the entire floor whenever one robot drops a box.",
+    "question": "What two bottlenecks will stall the warehouse, and what lane and isolation rules fix them?"
+  },
+  "rubric": {
+    "strong": "Identifies shared-clipboard write collisions and cascading floor-wide halts, and recommends assigning each robot a disjoint aisle/log lane, capping active waves, and isolating single-robot faults with saved checkpoints.",
+    "partial": "Suggests adding fewer robots without separating shared writes or isolating single-robot failures.",
+    "misconception": "Assumes running all 40 robots at once without lanes finishes 40 times faster."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}
