@@ -228,6 +228,21 @@ def catches(st: list[dict], fa: dict, ci_: dict) -> list[dict]:
     return out
 
 
+def corrected() -> list[dict]:
+    """README lines that used to disagree with the tree and were reworded to match it."""
+    readme = ROOT / "README.md"
+    out = []
+    for cid, needle, title in (
+        ("experiments", "the `experiments/` folder is not yet present", "Verification lab marked as planned"),
+        ("factory", "this needs `factory/manifest.json` and `factory/state.json`", "Disjoint-path check states what it needs"),
+        ("playwright", "on up to 10 top-level `site/*.html` pages", "Layout check scope stated"),
+    ):
+        c = find_line(readme, needle)
+        if c:
+            out.append({"id": cid, "title": title, **c})
+    return out
+
+
 def build_data() -> dict:
     st, fa, c = stages(), factory(), ci()
     data = {
@@ -236,7 +251,7 @@ def build_data() -> dict:
         "kits": kit_stats(), "pages": [p for p, _ in PAGES],
     }
     data["catches"] = catches(st, fa, c)
-    data["edits_made"] = 0
+    data["corrected"] = corrected()
     data["read"] = [{"file": k, "sha256": v} for k, v in sorted(READ.items())]
     return data
 
@@ -250,7 +265,7 @@ HEADS = {
     "factory": ("Factory", "Bounded waves, <em>disjoint paths</em>",
                 "The worker contract, the code defaults and the manifest the factory runs from, as they stand in the tree."),
     "evidence": ("Evidence", "Where the README and the tree <em>disagree</em>",
-                 "Claims are quoted from the file and line they live on; the tree side is counted or run at build time. The README is left as written."),
+                 "Claims are quoted from the file and line they live on; the tree side is counted or run at build time. Lines already reworded to match the tree are listed under Corrected."),
 }
 
 

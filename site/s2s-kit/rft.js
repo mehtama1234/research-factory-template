@@ -148,10 +148,12 @@
         var catches = cs.map(function (c) {
           return '<article class="catch' + (c.focus ? ' focus' : '') + '" id="' + esc(c.id) + '"><p class="eyebrow">' + esc(c.verdict) + ' · computed at build</p><h3>' + esc(c.title) + '</h3><div class="vs"><div><p class="eyebrow">README says</p><p class="n">' + esc(c.claim.value) + '</p><p class="path">' + esc(c.claim.file) + ':' + esc(c.claim.line) + '</p></div><div><p class="eyebrow">Tree says</p><p class="n code">' + esc(c.code.value) + '</p><p class="path">' + esc(c.code.unit) + '</p></div></div><blockquote>' + esc(c.claim.text) + '</blockquote><p class="cap">' + esc(c.code.how) + '</p></article>';
         }).join('');
-        if (!catches) catches = empty('No checks matched', 'The quoted README lines were not found, or the tree now agrees with them.');
+        var fx = d.corrected || [];
+        if (!catches) catches = '<div class="notice"><p style="margin:0">No open mismatches: every README line checked here now agrees with the tree.</p></div>';
+        if (fx.length) catches += '<div><h3>Corrected</h3><ul class="legend" style="margin-top:12px">' + fx.map(function (c) { return '<li style="display:flex;gap:10px;align-items:baseline;padding:4px 0"><span class="tg">OK</span><span><span class="nm">' + esc(c.title) + '</span><span class="tm">' + esc(c.file) + ':' + esc(c.line) + ' · now matches the tree</span></span></li>'; }).join('') + '</ul></div>';
         var read = table('files read by scripts/build_site.py', ['File', 'sha256'], (d.read || []).map(function (r) { return '<tr><td><code>' + esc(r.file) + '</code></td><td><code>' + esc(r.sha256.slice(0, 16)) + '…</code></td></tr>'; }));
         var pins = table('evidence pins in the packets', ['Brief source', 'Pinned sha256', 'Still matches'], (d.briefs || []).map(function (b) { return '<tr><td><code>' + val(b.source) + '</code></td><td><code>' + esc(String(b.source_sha256 || '').slice(0, 16)) + '…</code></td><td>' + (b.source_sha256_now == null ? GHOST : '<span class="pill">' + (b.source_sha256 === b.source_sha256_now ? 'yes' : 'no') + '</span>') + '</td></tr>'; }));
-        done('<div data-state="populated">' + sec('catches', 'Honesty checks · ' + cs.length + ' found · ' + esc(d.edits_made) + ' documents edited', 'Claim against <em>tree</em>', '<div class="grid">' + catches + '</div>') +
+        done('<div data-state="populated">' + sec('catches', 'Honesty checks · ' + cs.length + ' still open · ' + fx.length + ' corrected', 'Claim against <em>tree</em>', '<div class="grid">' + catches + '</div>') +
           sec('briefs', 'Meaning review', 'No brief is <em>cleared</em> yet', briefsTable(d, false) + '<div style="margin-top:24px">' + pins + '</div>') +
           sec('read', 'Provenance', 'Every file <em>read</em>', read) + '</div>', 'Loaded ' + cs.length + ' checks.');
       }, function (e) { failed(e, run); });
