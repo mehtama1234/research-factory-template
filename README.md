@@ -34,4 +34,4 @@ jobs:
 
 1. Click **Use this template** on GitHub (or clone this repo).
 2. Add your domain's `scripts/editorial_content.py`, `scripts/svg_diagrams.py`, `scripts/build_site.py`, and `factory/generate_manifest.py` (or ask Antigravity to run the `monorepo-factory-reader` skill).
-3. Push to `main` — CI is set up to run experiments, check disjoint factory paths (this needs `factory/manifest.json` and `factory/state.json`, which you add), check manifest hashes, and run Playwright desktop/mobile light/dark layout checks on up to 10 top-level `site/*.html` pages, then publish `site/` to GitHub Pages.
+3. Push to `main` — CI is set up to run experiments, check disjoint factory paths (the template ships an empty `factory/manifest.json` and `factory/state.json` with 0 projects; replace them with your own), check manifest hashes, and run Playwright desktop/mobile light/dark layout checks on up to 10 top-level `site/*.html` pages, then publish `site/` to GitHub Pages.

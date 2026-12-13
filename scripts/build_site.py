@@ -234,7 +234,7 @@ def corrected() -> list[dict]:
     out = []
     for cid, needle, title in (
         ("experiments", "the `experiments/` folder is not yet present", "Verification lab marked as planned"),
-        ("factory", "this needs `factory/manifest.json` and `factory/state.json`", "Disjoint-path check states what it needs"),
+        ("factory", "the template ships an empty `factory/manifest.json` and `factory/state.json`", "Disjoint-path check states what it needs"),
         ("playwright", "on up to 10 top-level `site/*.html` pages", "Layout check scope stated"),
     ):
         c = find_line(readme, needle)

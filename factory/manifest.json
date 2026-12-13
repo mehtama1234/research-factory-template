@@ -1,0 +1,7 @@
+{
+  "project_count": 0,
+  "batch_size": 8,
+  "max_attempts": 2,
+  "tracks": {"research": 0, "lab": 0, "pipeline": 0},
+  "projects": []
+}
