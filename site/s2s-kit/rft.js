@@ -1,4 +1,4 @@
-/* Research factory S2S pages. Every value comes from data/s2s.json, written by scripts/build_site.py from the
+/* Research factory house-kit pages. Every value comes from data/s2s.json, written by scripts/build_site.py from the
    repository's own files. States: loading (skeleton), error (+retry), empty (no data in the JSON), populated.
    Nothing is ever POSTed. */
 (function () {
@@ -83,7 +83,7 @@
         { n: '', label: 'claims_allowed', value: b.length ? (cleared ? 'true on ' + cleared : 'false on all ' + b.length) : '—', x: 72, y: 60, z: 10, dx: 60, dy: 34, len: 24 }
       ]
     });
-    var tb = S2S.svg('titleblock', { dwg: 'RFT-S2S-01', rev: 'A', scale: 'NTS', status: cleared ? cleared + ' CLEARED' : 'HELD', w: Math.max(300, Math.min(440, (($('#tb') || {}).clientWidth || 440))) });
+    var tb = S2S.svg('titleblock', { dwg: 'RFT-01', rev: 'A', scale: 'NTS', status: cleared ? cleared + ' CLEARED' : 'HELD', w: Math.max(300, Math.min(440, (($('#tb') || {}).clientWidth || 440))) });
     return { svg: label13(floor), tb: label13(tb), legend: legend(st), cleared: cleared, n: b.length, ghosts: st.filter(function (s) { return s.ghost; }).length };
   }
 

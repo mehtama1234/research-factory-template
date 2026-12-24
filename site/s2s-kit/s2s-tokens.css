@@ -1,4 +1,4 @@
-/* Sense to Silicon drawing kit: tokens. Mirrors s2s-tokens.json. */
+/* House drawing kit: tokens. Mirrors s2s-tokens.json. */
 :root{
   --s2s-page:#f4ede1; --s2s-paper:#fbf8f2; --s2s-sand:#ece4d5; --s2s-line:#dccfba;
   --s2s-ink:#211a16; --s2s-muted:#54493f; --s2s-control:#8f7d69; /* control: graphics only */

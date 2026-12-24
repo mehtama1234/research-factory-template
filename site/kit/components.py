@@ -10,7 +10,7 @@ Where a part is a drawing, its geometry is the board's own (noted on each functi
     trail_svg(nodes, above=..., marks=...)     record trail: discs joined by arrows, dashed = not there yet (As0Map)
     role_cards(roles)                          one card per kind of reader (Atom to Answer · Main)
     before_after(before, after)                two panels and an arrow (L&T · FmtBeforeAfter)
-    storyboard(frames)                         a strip of 16:9 frames with number, title, note (Sense to Silicon · VdStoryboard)
+    storyboard(frames)                         a strip of 16:9 frames with number, title, note (house kit · VdStoryboard)
     big_number(value, label, text, chip)       one number set large
     timeline_band(items)                       dated stops on one line; roadmap(lanes, cols) for bars in lanes
     tile_map(tiles, legend)                    a map of small squares by kind (Control Point Lens · Main)

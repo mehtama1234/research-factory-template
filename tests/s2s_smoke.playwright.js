@@ -1,4 +1,4 @@
-// Playwright smoke test for the S2S pages written by scripts/build_site.py (default kit).
+// Playwright smoke test for the house-kit pages written by scripts/build_site.py (default kit).
 // Run from the repo root:  python3 scripts/build_site.py && node tests/s2s_smoke.playwright.js
 // Needs Node with the `playwright` package and a Chromium it can launch. Serves site/ itself; no network.
 'use strict';
@@ -108,6 +108,6 @@ const MIN_FONT = () => {
     }
   } catch (e) { failures++; console.log('FAIL ' + e.message); }
   await browser.close(); server.close();
-  console.log(failures ? `${failures} failed` : 'all S2S smoke checks passed');
+  console.log(failures ? `${failures} failed` : 'all house-kit smoke checks passed');
   process.exit(failures ? 1 : 0);
 })();
