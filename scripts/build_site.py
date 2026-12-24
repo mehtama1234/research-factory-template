@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the template's site with the chosen UX kit.
 
-    python3 scripts/build_site.py                 # default kit: s2s (Sense-to-Silicon)
+    python3 scripts/build_site.py                 # default kit: s2s (house kit)
     python3 scripts/build_site.py --kit signal-desk
     SITE_KIT=signal-desk python3 scripts/build_site.py
 
@@ -296,7 +296,7 @@ def page(name: str, depth: int) -> str:
 </head>
 <body data-page="{name}" data-root="{up}">
 <a class="skip" href="#main">Skip to content</a>
-<header class="hd dk"><div class="wrap"><a class="brand" href="{up}">RESEARCH FACTORY · S2S</a><button type="button" class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button><nav aria-label="Primary"><ul class="nav" id="nav">{nav}</ul></nav></div></header>
+<header class="hd dk"><div class="wrap"><a class="brand" href="{up}">RESEARCH FACTORY</a><button type="button" class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button><nav aria-label="Primary"><ul class="nav" id="nav">{nav}</ul></nav></div></header>
 <main id="main" tabindex="-1">
 {hero}
 <div class="wrap"><p id="live" class="sr" aria-live="polite"></p><div id="data"></div></div>
@@ -327,7 +327,7 @@ def build_s2s() -> None:
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(page(name, path.count("/")), encoding="utf-8")
     ghosts = sum(1 for s in data["stages"] if not s["present"])
-    print(f"S2S kit: wrote {len(PAGES)} pages + data/s2s.json from {len(data['read'])} files "
+    print(f"House kit: wrote {len(PAGES)} pages + data/s2s.json from {len(data['read'])} files "
           f"({ghosts} of {len(data['stages'])} go stages missing, {len(data['catches'])} evidence catches).")
 
 

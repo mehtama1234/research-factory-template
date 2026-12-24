@@ -1,4 +1,4 @@
-/* Sense to Silicon drawing kit — SVG primitives as plain JS.
+/* House drawing kit — SVG primitives as plain JS.
    S2S.svg(part, props) -> SVG markup string. S2S.floor(opts) -> composed factory floor.
    Iso projection 30°: x = (X - Y)·cos30, y = (X + Y)·sin30 - Z. Text >= 12px at 1:1. */
 (function (root) {
@@ -210,7 +210,7 @@
       return c.svg(280, 330, label + ': ' + rv + ' ' + unit + ', flip point ' + flip + ', ' + stamp);
     },
     titleblock: function (o) {
-      var w = +o.w || 440, c = new Ctx(), cells = [['DWG', o.dwg || 'S2S-000'], ['REV', o.rev || 'A'], ['SCALE', o.scale || 'NTS'], ['STATUS', o.status || 'DRAFT']], cw = [0.34, 0.14, 0.2, 0.32], xx = 0, dv = '';
+      var w = +o.w || 440, c = new Ctx(), cells = [['DWG', o.dwg || 'DWG-000'], ['REV', o.rev || 'A'], ['SCALE', o.scale || 'NTS'], ['STATUS', o.status || 'DRAFT']], cw = [0.34, 0.14, 0.2, 0.32], xx = 0, dv = '';
       c.sh('M0.75 0.75h' + (w - 1.5) + 'v44.5h' + -(w - 1.5) + 'Z', { fill: T.paper, stroke: T.ink, sw: 1.5 });
       cells.forEach(function (cl, i) { if (i) dv += 'M' + f1(xx) + ' 0.75V45.25'; c.tx(xx + 8, 16, cl[0], { fs: 12, fill: T.muted, ls: 0.8 }); c.tx(xx + 8, 36, cl[1], { fs: 13, fw: 500 }); xx += cw[i] * w; });
       c.sh(dv, { stroke: T.ink, sw: 1 });
