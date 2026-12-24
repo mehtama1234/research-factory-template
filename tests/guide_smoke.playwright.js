@@ -1,5 +1,5 @@
 // Playwright smoke test for the house-kit pages written by scripts/build_site.py (default kit).
-// Run from the repo root:  python3 scripts/build_site.py && node tests/s2s_smoke.playwright.js
+// Run from the repo root:  python3 scripts/build_site.py && node tests/guide_smoke.playwright.js
 // Needs Node with the `playwright` package and a Chromium it can launch. Serves site/ itself; no network.
 'use strict';
 const { chromium } = require('playwright');
@@ -59,7 +59,7 @@ const MIN_FONT = () => {
           const fold = await page.evaluate(() => { const r = document.querySelector('#fig svg').getBoundingClientRect(), t = document.querySelector('h1').getBoundingClientRect(); return { figBottom: r.bottom, side: r.left > t.right - 1 }; });
           check(fold.figBottom <= 900 && fold.side, `hero figure above the fold beside the text (bottom ${Math.round(fold.figBottom)})`);
           check(await page.locator('#tb svg').count() === 1 && /^FIG\. 1 — .*Rust:/.test(await page.textContent('#cap')), 'title block and "FIG. 1 — … Rust:" caption drawn');
-          check(await page.locator('.s2s-ghost').count() > 0 && await page.locator('.ghost-val').count() + await page.locator('.legend .tm:text("— · not wired")').count() > 0, 'unknown values drawn as ghosts');
+          check(await page.locator('.guide-ghost').count() > 0 && await page.locator('.ghost-val').count() + await page.locator('.legend .tm:text("— · not wired")').count() > 0, 'unknown values drawn as ghosts');
         }
         await page.close();
       }
@@ -76,10 +76,10 @@ const MIN_FONT = () => {
     // loading: hold the data file, see the skeleton
     const p1 = await browser.newPage();
     let release; const gate = new Promise((r) => (release = r));
-    await p1.route('**/data/s2s.json', async (r) => { await gate; r.continue(); });
+    await p1.route('**/data/guide.json', async (r) => { await gate; r.continue(); });
     await p1.goto(base + '/factory/');
     await p1.waitForSelector('[data-state=loading]');
-    check(await p1.getAttribute('#main', 'aria-busy') === 'true', 'loading state shown while data/s2s.json is pending');
+    check(await p1.getAttribute('#main', 'aria-busy') === 'true', 'loading state shown while data/guide.json is pending');
     release(); await p1.waitForSelector('[data-state=populated]');
     check(true, 'loading resolves to populated');
     await p1.close();
@@ -87,7 +87,7 @@ const MIN_FONT = () => {
     for (const u of PAGES) {
       const p2 = await browser.newPage();
       let n = 0;
-      await p2.route('**/data/s2s.json', (r) => (n++ === 0 ? r.fulfill({ status: 503, body: 'down' }) : r.continue()));
+      await p2.route('**/data/guide.json', (r) => (n++ === 0 ? r.fulfill({ status: 503, body: 'down' }) : r.continue()));
       await p2.goto(base + u);
       await p2.waitForSelector('[data-state=error]');
       check(true, `${u} error state shown on 503`);
@@ -100,7 +100,7 @@ const MIN_FONT = () => {
     for (const u of PAGES) {
       const p3 = await browser.newPage();
       const errs = []; p3.on('pageerror', (e) => errs.push(e.message));
-      await p3.route('**/data/s2s.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{}' }));
+      await p3.route('**/data/guide.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{}' }));
       await p3.goto(base + u);
       await p3.waitForSelector('[data-state=empty]');
       check(errs.length === 0, `${u} empty state shown for an empty data file`);

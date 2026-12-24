@@ -1,4 +1,4 @@
-/* Research factory house-kit pages. Every value comes from data/s2s.json, written by scripts/build_site.py from the
+/* Research factory house-kit pages. Every value comes from data/guide.json, written by scripts/build_site.py from the
    repository's own files. States: loading (skeleton), error (+retry), empty (no data in the JSON), populated.
    Nothing is ever POSTed. */
 (function () {
@@ -9,7 +9,7 @@
   var val = function (v) { return v == null || v === '' ? GHOST : esc(v); };
   var human = function (s) { return String(s == null ? '' : s).replace(/_/g, ' ').toLowerCase(); };
   var ROOT = document.body.getAttribute('data-root') || '';
-  var DATA = ROOT + 'data/s2s.json';
+  var DATA = ROOT + 'data/guide.json';
   /* label floor: the kit draws some text at 12-15 units; the figure is scaled to fit, so lift it to stay >= 13px on screen */
   var label13 = function (svg) { return svg.replace(/font-size="(1[2-5])"/g, function (m, n) { return 'font-size="' + (+n < 14 ? 13 : +n + 1) + '"'; }); };
 
@@ -22,7 +22,7 @@
   function loading() {
     $('#main').setAttribute('aria-busy', 'true');
     $('#live').textContent = 'Loading the site data…';
-    $('#data').innerHTML = '<div class="state" data-state="loading"><p class="eyebrow">Loading data/s2s.json</p><div class="skel" aria-hidden="true"></div></div>';
+    $('#data').innerHTML = '<div class="state" data-state="loading"><p class="eyebrow">Loading data/guide.json</p><div class="skel" aria-hidden="true"></div></div>';
   }
   function failed(err, retry) {
     $('#main').removeAttribute('aria-busy');
@@ -42,9 +42,9 @@
   }
   function isEmpty(d) { return !d || !(d.stages && d.stages.length); }
   function emptyAll() {
-    var cap = $('#cap'); if (cap) cap.textContent = 'FIG. 1 — not drawn: data/s2s.json holds no stages.';
+    var cap = $('#cap'); if (cap) cap.textContent = 'FIG. 1 — not drawn: data/guide.json holds no stages.';
     var fig = $('#fig'); if (fig) fig.innerHTML = '';
-    return empty('No stages in the site data', '<code>data/s2s.json</code> has no <code>stages</code>. The build reads them from the <code>go</code> script; run <code>python3 scripts/build_site.py</code>.');
+    return empty('No stages in the site data', '<code>data/guide.json</code> has no <code>stages</code>. The build reads them from the <code>go</code> script; run <code>python3 scripts/build_site.py</code>.');
   }
   function legend(items) {
     return '<ul class="legend">' + items.map(function (s) {
@@ -75,7 +75,7 @@
       { tag: '07', variant: 'building', name: 'Site build', value: sb && sb.present ? 'kit ' + d.kit + ' · ' + (d.pages || []).length + ' pages' : null, ghost: !(sb && sb.present), href: '#stages' },
       { tag: '08', variant: 'tower', name: 'CI & verify', value: vs && vs.present ? (ci.inputs || []).length + ' workflow inputs' : null, ghost: !(vs && vs.present), href: ROOT + 'factory/#ci' }
     ];
-    var floor = S2S.floor({
+    var floor = Guide.floor({
       cols: 4, rows: [st.slice(0, 4), st.slice(4)], G: 100, padTop: 24, padR: 20, extraR: 200,
       alt: 'Scale model of the research factory template: eight stations from experiments to CI; dashed hatched stations have no file in the tree; the meaning review gate is drawn in rust.',
       leaders: [
@@ -83,7 +83,7 @@
         { n: '', label: 'claims_allowed', value: b.length ? (cleared ? 'true on ' + cleared : 'false on all ' + b.length) : '—', x: 72, y: 60, z: 10, dx: 60, dy: 34, len: 24 }
       ]
     });
-    var tb = S2S.svg('titleblock', { dwg: 'RFT-01', rev: 'A', scale: 'NTS', status: cleared ? cleared + ' CLEARED' : 'HELD', w: Math.max(300, Math.min(440, (($('#tb') || {}).clientWidth || 440))) });
+    var tb = Guide.svg('titleblock', { dwg: 'RFT-01', rev: 'A', scale: 'NTS', status: cleared ? cleared + ' CLEARED' : 'HELD', w: Math.max(300, Math.min(440, (($('#tb') || {}).clientWidth || 440))) });
     return { svg: label13(floor), tb: label13(tb), legend: legend(st), cleared: cleared, n: b.length, ghosts: st.filter(function (s) { return s.ghost; }).length };
   }
 
@@ -114,7 +114,7 @@
         $('#fig').innerHTML = h.svg;
         $('#tb').innerHTML = h.tb;
         $('#legend').innerHTML = h.legend;
-        $('#cap').textContent = 'FIG. 1 — The template as a scale model, read from data/s2s.json. ' + h.ghosts + ' dashed hatched stations have no file in the tree. Rust: the meaning review gate, ' + h.cleared + ' of ' + h.n + ' briefs cleared.';
+        $('#cap').textContent = 'FIG. 1 — The template as a scale model, read from data/guide.json. ' + h.ghosts + ' dashed hatched stations have no file in the tree. Rust: the meaning review gate, ' + h.cleared + ' of ' + h.n + ' briefs cleared.';
         $('#herostat').innerHTML = '<span class="pill">' + esc((d.stages || []).filter(function (s) { return s.present; }).length + ' of ' + (d.stages || []).length) + ' go stages in tree</span> <span class="pill focus">' + esc(h.cleared + ' of ' + h.n) + ' cleared</span>';
         done('<div data-state="populated">' + sec('stages', 'Single-command entrypoint', 'What <em>./go</em> would run', stagesTable(d), 'The <code>go</code> script skips any stage whose file is missing; ghosts below are those skipped stages.') +
           sec('briefs', 'First-principles packets', 'Briefs <em>awaiting review</em>', briefsTable(d, false)) +
