@@ -25,7 +25,7 @@
 .catch.focus .vs .n.code{color:#9b4019}
 code,.path{font:13px 'JetBrains Mono',monospace;overflow-wrap:anywhere}
 td{overflow-wrap:anywhere}
-.sheet .s2s-floor{min-width:0}
+.sheet .guide-floor{min-width:0}
 .legend li{min-width:0}
 .hero-grid{grid-template-columns:minmax(0,1fr)}
 @media (min-width:1000px){.hero-grid{grid-template-columns:minmax(0,4fr) minmax(0,8fr)}.hero h1{font-size:clamp(34px,3.4vw,52px)}}
